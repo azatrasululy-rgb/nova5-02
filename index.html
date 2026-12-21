@@ -1,0 +1,2611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#060817">
+<title>NOVA⁵ 0.2</title>
+
+<style>
+*{
+box-sizing:border-box;
+-webkit-tap-highlight-color:transparent;
+-webkit-user-select:none;
+user-select:none;
+}
+
+:root{
+--cyan:#69f5e6;
+--blue:#73bfff;
+--gold:#ffdc82;
+--purple:#cb91ff;
+--red:#ff789d;
+--bg:#060817;
+--line:#a6c7ff25;
+}
+
+html,body{
+margin:0;
+width:100%;
+height:100%;
+overflow:hidden;
+background:var(--bg);
+color:#edf3ff;
+font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+
+body{
+overscroll-behavior:none;
+}
+
+canvas{
+display:block;
+}
+
+#game{
+position:fixed;
+inset:0;
+width:100%;
+height:100%;
+touch-action:none;
+}
+
+.hide{
+display:none!important;
+}
+
+.screen{
+position:fixed;
+inset:0;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+padding:18px;
+z-index:5;
+}
+
+#home{
+justify-content:flex-end;
+padding-bottom:max(24px,env(safe-area-inset-bottom));
+background:linear-gradient(
+180deg,
+#080c1a00 10%,
+#080c1a15 32%,
+#060817d9 65%,
+#060817fa 100%
+);
+}
+
+.logo{
+font-size:clamp(48px,15vw,72px);
+font-weight:950;
+letter-spacing:6px;
+line-height:1.05;
+background:linear-gradient(
+120deg,
+#ffffff,
+#80edff 40%,
+#a99aff 75%,
+#f7aaff
+);
+-webkit-background-clip:text;
+background-clip:text;
+color:transparent;
+filter:drop-shadow(0 0 25px #6498ff60);
+text-align:center;
+}
+
+.subtitle{
+font-size:11px;
+letter-spacing:5px;
+color:#b1c2e9;
+margin:9px 0 16px;
+text-align:center;
+}
+
+.version{
+font-size:10px;
+color:#7387af;
+letter-spacing:2px;
+text-align:center;
+margin-top:10px;
+}
+
+.menu{
+width:min(100%,360px);
+display:flex;
+flex-direction:column;
+gap:9px;
+}
+
+button{
+appearance:none;
+-webkit-appearance:none;
+font-family:inherit;
+font-size:15px;
+font-weight:650;
+color:#edf3ff;
+border:1px solid #9db8ff30;
+background:linear-gradient(
+140deg,
+#233151ed,
+#10172ef5
+);
+border-radius:17px;
+min-height:51px;
+padding:14px;
+transition:transform .1s,background .15s;
+cursor:pointer;
+touch-action:manipulation;
+}
+
+button:active{
+transform:scale(.96);
+background:#304469;
+}
+
+button:disabled{
+opacity:.38;
+cursor:default;
+}
+
+.primary{
+background:linear-gradient(
+110deg,
+#72f5db,
+#6ccaff
+);
+color:#071b30;
+border:none;
+font-size:17px;
+box-shadow:0 5px 32px #52c9fc32;
+}
+
+.primary:active{
+background:#94f9ef;
+}
+
+.special{
+background:linear-gradient(
+120deg,
+#54388c,
+#292858
+);
+border-color:#bb96ff60;
+}
+
+.danger{
+background:#481c35;
+border-color:#ff668b40;
+color:#ffafc1;
+}
+
+.row{
+display:flex;
+gap:9px;
+width:100%;
+}
+
+.row>*{
+flex:1;
+min-width:0;
+}
+
+.full{
+width:100%;
+margin-top:10px;
+}
+
+.cyan{color:var(--cyan)}
+.gold{color:var(--gold)}
+.purple{color:var(--purple)}
+.red{color:var(--red)}
+.blue{color:var(--blue)}
+
+#stats{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:7px;
+font-size:12px;
+color:#adc0e3;
+text-align:center;
+padding:10px 13px;
+border:1px solid #a1c0ff18;
+border-radius:14px;
+background:#0d1730aa;
+}
+
+#selectedShip{
+text-align:center;
+font-size:12px;
+color:#91a9cb;
+margin-bottom:8px;
+}
+
+#overlay{
+background:#020515af;
+backdrop-filter:blur(10px);
+-webkit-backdrop-filter:blur(10px);
+}
+
+#card{
+width:min(100%,420px);
+max-height:89dvh;
+overflow-y:auto;
+overscroll-behavior:contain;
+-webkit-overflow-scrolling:touch;
+touch-action:pan-y;
+background:linear-gradient(
+150deg,
+#1a2948fa,
+#0b1127fa
+);
+padding:21px;
+border:1px solid #95bbff38;
+border-radius:27px;
+box-shadow:0 20px 80px #0008;
+}
+
+h2{
+font-size:25px;
+font-weight:750;
+margin:0 0 15px;
+letter-spacing:-.4px;
+}
+
+h3{
+font-size:17px;
+margin:16px 0 8px;
+}
+
+p{
+font-size:14px;
+color:#b0c1df;
+line-height:1.6;
+margin:12px 0;
+}
+
+small{
+font-size:12px;
+color:#99aed3;
+line-height:1.5;
+}
+
+.line{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:10px;
+border-bottom:1px solid #ffffff12;
+padding:14px 0;
+font-size:14px;
+}
+
+.line small{
+display:block;
+margin-top:4px;
+}
+
+.line button{
+font-size:13px;
+padding:10px;
+min-height:43px;
+white-space:nowrap;
+}
+
+.tag{
+display:inline-block;
+padding:5px 9px;
+font-size:10px;
+font-weight:650;
+letter-spacing:1px;
+border-radius:8px;
+background:#ffffff0b;
+border:1px solid #ffffff15;
+}
+
+.topbar{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:9px;
+margin-bottom:13px;
+}
+
+.topbar h2{
+margin:0;
+}
+
+.balance{
+font-size:15px;
+font-weight:750;
+color:var(--gold);
+}
+
+.shipCard{
+background:linear-gradient(
+135deg,
+#21365b90,
+#10183190
+);
+border:1px solid #a4c0ff26;
+border-radius:19px;
+padding:15px;
+margin:12px 0;
+}
+
+.shipCard.active{
+border-color:#71efd184;
+box-shadow:0 0 22px #65e6cf12;
+}
+
+.shipTitle{
+font-size:18px;
+font-weight:800;
+letter-spacing:.6px;
+}
+
+.shipPreview{
+width:100%;
+height:112px;
+border-radius:15px;
+background:radial-gradient(
+ellipse at center,
+#263d6433,
+#04091975
+);
+margin:10px 0;
+}
+
+.shipInfo{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:7px;
+margin:12px 0;
+}
+
+.shipInfo div{
+background:#050d213e;
+border-radius:11px;
+padding:10px 5px;
+text-align:center;
+font-size:15px;
+font-weight:750;
+}
+
+.shipInfo small{
+display:block;
+font-size:10px;
+margin-bottom:4px;
+}
+
+.description{
+font-size:13px;
+line-height:1.55;
+margin:9px 0;
+color:#bed0ed;
+}
+
+.ultimateBox{
+padding:11px;
+border-radius:12px;
+background:#ad76ff0d;
+border:1px solid #cb92ff28;
+margin:10px 0;
+font-size:13px;
+line-height:1.5;
+color:#d6b8ff;
+}
+
+.progress{
+height:7px;
+width:100%;
+background:#ffffff14;
+border-radius:8px;
+overflow:hidden;
+margin:8px 0;
+}
+
+.progress>div{
+height:100%;
+border-radius:8px;
+background:linear-gradient(
+90deg,
+#63f4da,
+#79bfff
+);
+}
+
+.labCard{
+padding:14px;
+border-radius:16px;
+border:1px solid #91aaff25;
+background:#111d3780;
+margin-bottom:10px;
+}
+
+.labCard .line{
+padding:0;
+border:none;
+}
+
+.choice{
+display:block;
+width:100%;
+text-align:left;
+padding:16px;
+margin:11px 0;
+border-left:4px solid var(--col);
+background:linear-gradient(
+115deg,
+#28395a,
+#111931
+);
+}
+
+.choice b{
+display:block;
+font-size:17px;
+margin:6px 0;
+}
+
+.choice small{
+display:block;
+line-height:1.5;
+}
+
+.rarity{
+font-size:10px;
+font-weight:800;
+letter-spacing:1.6px;
+}
+
+#hud{
+position:fixed;
+inset:0;
+pointer-events:none;
+z-index:3;
+}
+
+#hud button{
+pointer-events:auto;
+touch-action:none;
+}
+
+#pause{
+position:absolute;
+top:max(16px,env(safe-area-inset-top));
+right:14px;
+width:47px;
+height:47px;
+min-height:47px;
+border-radius:16px;
+padding:0;
+font-size:20px;
+background:#0b1731c9;
+}
+
+.skill{
+position:absolute;
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+padding:0;
+border-radius:50%;
+font-size:28px;
+font-weight:750;
+}
+
+.skill small{
+display:block;
+font-size:9px;
+letter-spacing:1px;
+margin-top:3px;
+}
+
+#dash{
+width:82px;
+height:82px;
+right:20px;
+bottom:max(32px,env(safe-area-inset-bottom));
+border:1px solid #76eaffaa;
+background:#153954cf;
+color:#9cecff;
+box-shadow:
+inset 0 0 24px #68eaff24,
+0 0 25px #65deff25;
+}
+
+#dash small{
+color:#a7dcff;
+}
+
+#ult{
+width:94px;
+height:94px;
+right:18px;
+bottom:max(134px,calc(env(safe-area-inset-bottom) + 103px));
+border:1px solid #d79bff9c;
+background:#34215cd9;
+color:#e9bdff;
+box-shadow:
+inset 0 0 25px #a867ff35,
+0 0 27px #a96aff27;
+}
+
+#ult.ready{
+background:linear-gradient(
+145deg,
+#9b5be5,
+#493486
+);
+border:2px solid #f0bdff;
+animation:ultPulse 1.25s infinite alternate;
+}
+
+@keyframes ultPulse{
+from{
+box-shadow:0 0 12px #bf68ff48;
+}
+to{
+box-shadow:0 0 36px #d991ff99;
+}
+}
+
+#ult small{
+color:#e3c9ff;
+}
+
+#hint{
+position:absolute;
+left:25px;
+bottom:61px;
+font-size:12px;
+color:#b7dcf8bd;
+line-height:1.7;
+text-align:center;
+}
+
+#toast{
+position:fixed;
+top:21%;
+left:50%;
+transform:translateX(-50%);
+width:max-content;
+max-width:88%;
+text-align:center;
+background:#10213df3;
+padding:13px 18px;
+border-radius:17px;
+border:1px solid #92c9ff48;
+font-size:14px;
+box-shadow:0 8px 40px #0004;
+opacity:0;
+transition:opacity .22s;
+pointer-events:none;
+z-index:20;
+}
+
+#boot{
+background:#060817;
+z-index:30;
+text-align:center;
+}
+
+#boot p{
+max-width:300px;
+}
+
+.loader{
+width:43px;
+height:43px;
+border:3px solid #ffffff15;
+border-top-color:#72edff;
+border-right-color:#ae84ff;
+border-radius:50%;
+animation:spin 1s linear infinite;
+margin:24px 0;
+}
+
+@keyframes spin{
+to{transform:rotate(360deg)}
+}
+
+#rotate{
+display:none;
+position:fixed;
+inset:0;
+z-index:99;
+background:#070b1e;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+text-align:center;
+}
+
+@media(orientation:landscape){
+#rotate{display:flex}
+}
+
+@media(max-height:720px){
+.logo{font-size:42px}
+.subtitle{margin:7px 0 12px}
+.menu{gap:7px}
+button{min-height:44px;padding:12px}
+#home{padding-bottom:16px}
+#selectedShip{margin-bottom:4px}
+.version{margin-top:7px}
+}
+
+@media(max-height:590px){
+#home{overflow-y:auto;justify-content:flex-start}
+.logo{margin-top:12px}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="boot" class="screen">
+
+<div class="logo">NOVA⁵</div>
+<div class="subtitle">ЭРА ТИТАНОВ</div>
+
+<div class="loader" id="loader"></div>
+
+<p id="bootText">
+Инициализация систем...
+</p>
+
+</div>
+
+<div id="home" class="screen hide">
+
+<div class="logo">NOVA⁵</div>
+
+<div class="subtitle">
+ЭРА ТИТАНОВ
+</div>
+
+<div id="selectedShip"></div>
+
+<div class="menu">
+
+<div id="stats"></div>
+
+<button class="primary"
+id="play"
+onclick="UI.play()">
+НАЧАТЬ ЭКСПЕДИЦИЮ
+</button>
+
+<div class="row">
+
+<button onclick="UI.hangar()">
+🚀 Ангар
+</button>
+
+<button onclick="UI.lab()">
+🧪 Лаборатория
+</button>
+
+</div>
+
+<div class="row">
+
+<button onclick="UI.daily()">
+📅 Задания
+</button>
+
+<button onclick="UI.achievements()">
+🏆 Достижения
+</button>
+
+</div>
+
+<div class="row">
+
+<button onclick="UI.profile()">
+📊 Профиль
+</button>
+
+<button onclick="UI.settings()">
+⚙ Настройки
+</button>
+
+</div>
+
+</div>
+
+<div class="version">
+NOVA⁵ • VERSION 0.2
+</div>
+
+</div>
+
+<div id="hud" class="hide">
+
+<button id="pause" onclick="UI.pause()">
+Ⅱ
+</button>
+
+<button id="ult" class="skill">
+<span id="ultValue">0%</span>
+<small>УЛЬТА</small>
+</button>
+
+<button id="dash" class="skill">
+<span id="dashValue">»</span>
+<small>РЫВОК</small>
+</button>
+
+<div id="hint">
+◉<br>
+Веди пальцем<br>
+для движения
+</div>
+
+</div>
+
+<div id="overlay" class="screen hide">
+<div id="card"></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="rotate">
+<div style="font-size:54px">▯</div>
+<h2>Поверни телефон</h2>
+<p>Игра работает вертикально</p>
+</div>
+
+<input
+id="file"
+type="file"
+accept=".json,application/json"
+hidden>
+
+<script>
+"use strict";
+
+window.NV = {};
+
+NV.$ = id => document.getElementById(id);
+
+NV.canvas = NV.$("game");
+NV.ctx = NV.canvas.getContext("2d");
+
+NV.W = 390;
+NV.H = 844;
+
+NV.mode = "boot";
+NV.run = null;
+NV.time = 0;
+
+NV.KEY = "nova5_02_titans_save_v1";
+
+NV.clamp = (x,a,b) =>
+Math.max(a,Math.min(b,x));
+
+NV.random = (a,b) =>
+a+Math.random()*(b-a);
+
+NV.pick = arr =>
+arr[Math.floor(Math.random()*arr.length)];
+
+NV.distance = (a,b) =>
+Math.hypot(a.x-b.x,a.y-b.y);
+
+NV.fmt = n =>
+Math.floor(Number(n)||0).toLocaleString("ru-RU");
+
+NV.escape = value =>
+String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+})[c]);
+
+NV.fresh = function(){
+return {
+version:2,
+
+money:0,
+best:0,
+kills:0,
+bosses:0,
+runs:0,
+
+ship:0,
+owned:[0],
+
+lab:Array(15).fill(0),
+
+awards:[],
+daily:null,
+
+tutorial:false,
+
+sounds:true,
+music:true,
+effects:true,
+damageNumbers:true,
+screenShake:true,
+
+totalTime:0,
+totalMoney:0,
+totalUlt:0,
+totalDash:0,
+
+legendary:0,
+mythic:0,
+divine:0,
+
+bestKills:0,
+bestLevel:0,
+
+shipKills:Array(25).fill(0),
+
+run:null
+};
+};
+
+NV.S = NV.fresh();
+
+NV.resize = function(){
+const d=Math.min(
+window.devicePixelRatio||1,2
+);
+
+NV.W=390;
+
+NV.H=390*innerHeight/innerWidth;
+
+NV.canvas.width=Math.round(innerWidth*d);
+NV.canvas.height=Math.round(innerHeight*d);
+
+NV.ctx.setTransform(
+NV.canvas.width/NV.W,
+0,
+0,
+NV.canvas.height/NV.H,
+0,
+0
+);
+
+if(NV.game&&NV.game.resize){
+NV.game.resize();
+}
+
+if(innerWidth>innerHeight&&NV.mode==="game"){
+UI.pause();
+}
+};
+
+NV.resize();
+
+addEventListener("resize",NV.resize);
+
+NV.save = function(){
+try{
+
+if(NV.run){
+NV.S.run=NV.run;
+}
+
+localStorage.setItem(
+NV.KEY,
+JSON.stringify(NV.S)
+);
+
+return true;
+
+}catch(err){
+
+if(window.UI){
+UI.toast("Ошибка сохранения. Сделай резервную копию.");
+}
+
+return false;
+}
+};
+
+NV.validSave = function(d){
+
+if(!d||d.version!==2)return false;
+
+const number=n=>
+Number.isSafeInteger(n)&&n>=0;
+
+const keys=[
+"money","best","kills","bosses","runs",
+"ship","totalMoney","totalUlt","totalDash",
+"legendary","mythic","divine",
+"bestKills","bestLevel"
+];
+
+if(!keys.every(k=>number(d[k])))return false;
+
+if(!Number.isFinite(d.totalTime)||
+d.totalTime<0)return false;
+
+if(!Array.isArray(d.owned)||
+d.owned.length>25||
+!d.owned.every(n=>number(n)&&n<25)||
+!d.owned.includes(0)||
+!d.owned.includes(d.ship))return false;
+
+if(!Array.isArray(d.lab)||
+d.lab.length!==15||
+!d.lab.every(n=>number(n)&&n<=20))return false;
+
+if(!Array.isArray(d.shipKills)||
+d.shipKills.length!==25||
+!d.shipKills.every(number))return false;
+
+if(!Array.isArray(d.awards)||
+!d.awards.every(n=>number(n)&&n<500))return false;
+
+for(let k of [
+"tutorial","sounds","music",
+"effects","damageNumbers","screenShake"
+]){
+if(typeof d[k]!=="boolean")return false;
+}
+
+if(d.daily!==null){
+
+if(!d.daily||
+!number(d.daily.day)||
+!Array.isArray(d.daily.tasks)||
+d.daily.tasks.length!==3)return false;
+
+for(let t of d.daily.tasks){
+
+if(!t||
+!number(t.type)||
+t.type>5||
+!number(t.goal)||
+t.goal<1||
+!number(t.progress)||
+!number(t.reward)||
+typeof t.claimed!=="boolean")return false;
+
+}
+}
+
+if(d.run!==null){
+
+if(!NV.game||
+!NV.game.validRun||
+!NV.game.validRun(d.run))return false;
+
+}
+
+return true;
+};
+
+NV.load = function(){
+
+try{
+
+let raw=localStorage.getItem(NV.KEY);
+
+if(!raw)return;
+
+let data=JSON.parse(raw);
+
+if(NV.validSave(data)){
+
+NV.S={
+...NV.fresh(),
+...data
+};
+
+NV.S.owned=[
+...new Set(NV.S.owned)
+];
+
+NV.S.awards=[
+...new Set(NV.S.awards)
+];
+
+}else{
+
+UI.toast("Сохранение не распознано");
+
+}
+
+}catch(err){
+
+UI.toast("Не удалось прочитать сохранение");
+
+}
+};
+
+NV.today = function(){
+
+let d=new Date();
+
+return d.getFullYear()*10000+
+(d.getMonth()+1)*100+
+d.getDate();
+
+};
+
+NV.ensureDaily = function(){
+
+let day=NV.today();
+
+if(NV.S.daily&&NV.S.daily.day===day)return;
+
+let types=[0,1,2,3,4,5];
+
+let tasks=[];
+
+for(let i=0;i<3;i++){
+
+let index=(day+i*17)%types.length;
+
+let type=types.splice(index,1)[0];
+
+let goals=[
+70+day%60,
+5+day%6,
+1+day%3,
+8+day%13,
+3+day%5,
+150+day%150
+];
+
+let rewards=[
+250,300,450,
+180,250,300
+];
+
+tasks.push({
+type,
+goal:goals[type],
+reward:rewards[type],
+progress:0,
+claimed:false
+});
+
+}
+
+NV.S.daily={day,tasks};
+
+};
+
+NV.progressDaily = function(type,n=1){
+
+NV.ensureDaily();
+
+for(let t of NV.S.daily.tasks){
+
+if(t.type!==type||t.claimed)continue;
+
+let old=t.progress;
+
+if(type===1){
+
+t.progress=Math.max(t.progress,n);
+
+}else{
+
+t.progress+=n;
+
+}
+
+t.progress=Math.min(t.goal,t.progress);
+
+if(old<t.goal&&t.progress>=t.goal){
+
+UI.toast("Задание дня выполнено!");
+
+}
+
+}
+
+};
+
+NV.reward = function(n){
+
+n=Math.max(0,Math.floor(n));
+
+NV.S.money+=n;
+NV.S.totalMoney+=n;
+
+};
+
+NV.audio = null;
+
+NV.audioOn = function(){
+
+if(!NV.S.sounds&&!NV.S.music)return;
+
+try{
+
+if(!NV.audio){
+
+NV.audio=new(
+window.AudioContext||
+window.webkitAudioContext
+)();
+
+}
+
+if(NV.audio.state==="suspended"){
+NV.audio.resume().catch(()=>{});
+}
+
+}catch(err){}
+
+};
+
+NV.tone = function(
+frequency,
+duration=.18,
+volume=.035,
+end=frequency,
+type="sine",
+music=false
+){
+
+if(!NV.audio)return;
+
+if(music&&!NV.S.music)return;
+if(!music&&!NV.S.sounds)return;
+
+try{
+
+let a=NV.audio;
+let o=a.createOscillator();
+let gain=a.createGain();
+let now=a.currentTime;
+
+o.type=type;
+
+o.frequency.setValueAtTime(
+frequency,now
+);
+
+o.frequency.exponentialRampToValueAtTime(
+Math.max(20,end),
+now+duration
+);
+
+gain.gain.setValueAtTime(
+.0001,now
+);
+
+gain.gain.linearRampToValueAtTime(
+volume,now+.012
+);
+
+gain.gain.exponentialRampToValueAtTime(
+.0001,now+duration
+);
+
+o.connect(gain);
+gain.connect(a.destination);
+
+o.start(now);
+o.stop(now+duration+.02);
+
+}catch(err){}
+
+};
+
+window.UI = {};
+
+UI.timer=null;
+
+UI.toast = function(message){
+
+let t=NV.$("toast");
+
+t.textContent=message;
+t.style.opacity=1;
+
+clearTimeout(UI.timer);
+
+UI.timer=setTimeout(()=>{
+t.style.opacity=0;
+},2600);
+
+};
+
+UI.panel = function(html,keepScroll=false){
+
+let card=NV.$("card");
+
+let scroll=keepScroll?card.scrollTop:0;
+
+card.innerHTML=html;
+
+NV.$("overlay").classList.remove("hide");
+
+card.scrollTop=scroll;
+
+};
+
+UI.close = function(){
+
+NV.$("overlay").classList.add("hide");
+
+};
+
+UI.button = function(
+name,
+action,
+style=""
+){
+
+return `
+<button
+class="full ${style}"
+onclick="${action}">
+${name}
+</button>
+`;
+
+};
+
+UI.refresh = function(){
+
+let s=NV.S;
+let ship=NV.ships[s.ship];
+
+NV.$("stats").innerHTML=`
+<span class="gold">
+◆ ${NV.fmt(s.money)}
+</span>
+<span>Волна ${NV.fmt(s.best)}</span>
+<span>✦ ${NV.fmt(s.kills)}</span>
+`;
+
+NV.$("selectedShip").innerHTML=`
+Корабль:
+<b style="color:${ship.color}">
+${ship.name}
+</b>
+`;
+
+NV.$("play").textContent=s.run?
+"ПРОДОЛЖИТЬ ЭКСПЕДИЦИЮ":
+"НАЧАТЬ ЭКСПЕДИЦИЮ";
+
+};
+
+UI.home = function(){
+
+NV.run=null;
+
+NV.mode="home";
+
+UI.close();
+
+NV.$("home").classList.remove("hide");
+
+NV.$("hud").classList.add("hide");
+
+UI.refresh();
+
+};
+
+UI.play = function(){
+
+NV.audioOn();
+
+if(!NV.S.tutorial&&!NV.S.run){
+
+UI.panel(`
+<div class="tag cyan">
+ПЕРЕДАЧА 002
+</div>
+
+<h2 style="margin-top:15px">
+Эра титанов
+</h2>
+
+<p>
+После первой экспедиции разлом
+стал нестабильным.
+</p>
+
+<p>
+Из его глубин вышли древние
+боевые машины, способные
+уничтожать целые звёздные системы.
+</p>
+
+<p>
+Станция NOVA открыла новый ангар.
+Тебе предстоит освоить разные
+виды оружия и остановить титанов.
+</p>
+
+<p class="cyan">
+Веди пальцем по экрану,
+чтобы управлять кораблём.
+Основное оружие работает автоматически.
+</p>
+
+<p class="purple">
+Уничтожай врагов, чтобы зарядить
+ультимативную способность.
+</p>
+
+<p class="gold">
+Собранные осколки сохраняются
+даже после поражения.
+</p>
+
+${UI.button(
+"Запустить двигатели",
+"UI.launch()",
+"primary"
+)}
+
+${UI.button(
+"Назад",
+"UI.close()"
+)}
+`);
+
+return;
+
+}
+
+UI.launch();
+
+};
+
+UI.launch = function(){
+
+NV.audioOn();
+
+NV.S.tutorial=true;
+
+UI.close();
+
+NV.$("home").classList.add("hide");
+
+NV.$("hud").classList.remove("hide");
+
+NV.$("hint").classList.toggle(
+"hide",
+NV.S.runs>0||!!NV.S.run
+);
+
+NV.game.launch();
+
+};
+
+UI.hangar = function(keep=false){
+
+let s=NV.S;
+
+let html=`
+<div class="topbar">
+<h2>Ангар</h2>
+<span class="balance">
+◆ ${NV.fmt(s.money)}
+</span>
+</div>
+
+<p>
+Открыто кораблей:
+<b class="cyan">${s.owned.length}/25</b>
+</p>
+
+<div class="progress">
+<div style="width:${s.owned.length/25*100}%"></div>
+</div>
+
+${s.run?`
+<p class="gold">
+Сменить корабль можно после
+завершения экспедиции.
+</p>
+`:""}
+
+${UI.button(
+"← Главное меню",
+"UI.close()"
+)}
+`;
+
+NV.ships.forEach((a,i)=>{
+
+let owned=s.owned.includes(i);
+let selected=s.ship===i;
+
+let label=selected?
+"✓ Выбран":
+owned?
+"Выбрать":
+"Купить ◆ "+NV.fmt(a.cost);
+
+let disabled=
+selected||
+!!s.run||
+(!owned&&s.money<a.cost);
+
+html+=`
+<div class="shipCard ${selected?"active":""}">
+
+<div class="topbar">
+
+<div class="shipTitle"
+style="color:${a.color}">
+${i+1}. ${a.name}
+</div>
+
+<span class="tag">
+${owned?"ОТКРЫТ":"🔒"}
+</span>
+
+</div>
+
+<span class="tag"
+style="color:${a.color}">
+${a.className}
+</span>
+
+<canvas
+class="shipPreview"
+id="shipPreview${i}"
+width="600"
+height="210">
+</canvas>
+
+<div class="shipInfo">
+
+<div>
+<small>ЗДОРОВЬЕ</small>
+<span class="red">${a.hp}</span>
+</div>
+
+<div>
+<small>СКОРОСТЬ</small>
+<span class="cyan">${a.speed}</span>
+</div>
+
+<div>
+<small>УРОН</small>
+<span class="gold">${a.damage}</span>
+</div>
+
+</div>
+
+<div class="description">
+${a.desc}
+</div>
+
+<div class="ultimateBox">
+<b>✦ ${a.ultName}</b>
+<br>
+${a.ultDesc}
+</div>
+
+<small>
+Уничтожено противников:
+${NV.fmt(s.shipKills[i])}
+</small>
+
+<button
+class="full ${selected?"":owned?"":"primary"}"
+onclick="UI.chooseShip(${i})"
+${disabled?"disabled":""}>
+${label}
+</button>
+
+</div>
+`;
+
+});
+
+html+=UI.button(
+"Назад",
+"UI.close()"
+);
+
+UI.panel(html,keep);
+
+if(NV.graphics&&NV.graphics.preview){
+
+NV.ships.forEach((a,i)=>{
+
+let c=NV.$("shipPreview"+i);
+
+if(c)NV.graphics.preview(c,i);
+
+});
+
+}
+
+};
+
+UI.chooseShip = function(i){
+
+let s=NV.S;
+
+if(s.run||!NV.ships[i])return;
+
+let ship=NV.ships[i];
+
+if(!s.owned.includes(i)){
+
+if(s.money<ship.cost)return;
+
+if(!confirm(
+"Купить корабль "+ship.name+
+" за "+NV.fmt(ship.cost)+" осколков?"
+))return;
+
+s.money-=ship.cost;
+
+s.owned.push(i);
+
+UI.toast("Открыт корабль: "+ship.name);
+
+}
+
+s.ship=i;
+
+NV.audioOn();
+
+NV.tone(320,.4,.05,790);
+
+NV.save();
+
+UI.refresh();
+
+UI.hangar(true);
+
+};
+
+UI.lab = function(keep=false){
+
+let s=NV.S;
+
+let html=`
+<div class="topbar">
+<h2>Лаборатория</h2>
+<span class="balance">
+◆ ${NV.fmt(s.money)}
+</span>
+</div>
+
+<p>
+Постоянные улучшения действуют
+на все корабли.
+</p>
+
+${s.run?`
+<p class="gold">
+Заверши экспедицию для прокачки.
+</p>
+`:""}
+
+${UI.button(
+"← Главное меню",
+"UI.close()"
+)}
+`;
+
+NV.research.forEach((a,i)=>{
+
+let lv=s.lab[i];
+
+let cost=NV.labCost(i,lv);
+
+html+=`
+<div class="labCard">
+
+<div class="line">
+
+<div>
+
+<b>${a.icon} ${a.name}</b>
+
+<small>${a.desc}</small>
+
+<small class="cyan">
+Уровень ${lv}/20
+</small>
+
+</div>
+
+<button
+onclick="UI.buyLab(${i})"
+${s.run||lv>=20||s.money<cost?
+"disabled":""}>
+
+${lv>=20?"MAX":"◆ "+NV.fmt(cost)}
+
+</button>
+
+</div>
+
+<div class="progress">
+<div style="width:${lv*5}%"></div>
+</div>
+
+</div>
+`;
+
+});
+
+html+=UI.button(
+"Назад",
+"UI.close()"
+);
+
+UI.panel(html,keep);
+
+};
+
+UI.buyLab = function(i){
+
+let s=NV.S;
+
+if(s.run||!NV.research[i])return;
+
+let lv=s.lab[i];
+
+let cost=NV.labCost(i,lv);
+
+if(lv>=20||s.money<cost)return;
+
+s.money-=cost;
+s.lab[i]++;
+
+NV.audioOn();
+
+NV.tone(440,.32,.04,920);
+
+NV.save();
+
+UI.refresh();
+
+UI.lab(true);
+
+};
+
+UI.daily = function(){
+
+NV.ensureDaily();
+
+let d=NV.S.daily;
+
+let names=[
+"Уничтожь противников",
+"Достигни волны",
+"Победи боссов",
+"Используй рывок",
+"Примени ульту",
+"Собери осколки в бою"
+];
+
+let html=`
+<h2>Задания дня</h2>
+
+<p>
+Каждый день доступны три задания.
+Обновление в полночь по времени телефона.
+</p>
+`;
+
+d.tasks.forEach((t,i)=>{
+
+html+=`
+<div class="labCard">
+
+<b>${names[t.type]}</b>
+
+<div class="progress">
+<div style="width:${Math.min(
+100,t.progress/t.goal*100
+)}%"></div>
+</div>
+
+<small>
+${NV.fmt(t.progress)}
+/
+${NV.fmt(t.goal)}
+</small>
+
+<p class="gold">
+Награда: ◆ ${NV.fmt(t.reward)}
+</p>
+
+<button
+class="full primary"
+onclick="UI.claimDaily(${i})"
+${t.claimed||t.progress<t.goal?
+"disabled":""}>
+
+${t.claimed?
+"✓ Получено":
+"Забрать награду"}
+
+</button>
+
+</div>
+`;
+
+});
+
+html+=UI.button(
+"Назад",
+"UI.close()"
+);
+
+UI.panel(html);
+
+NV.save();
+
+};
+
+UI.claimDaily = function(i){
+
+NV.ensureDaily();
+
+let t=NV.S.daily.tasks[i];
+
+if(!t||t.claimed||
+t.progress<t.goal)return;
+
+t.claimed=true;
+
+NV.reward(t.reward);
+
+NV.tone(520,.5,.05,1050);
+
+NV.save();
+
+UI.refresh();
+
+UI.daily();
+
+UI.toast("Получено ◆ "+NV.fmt(t.reward));
+
+};
+
+UI.achievements = function(keep=false){
+
+let s=NV.S;
+
+let html=`
+<h2>Достижения</h2>
+
+<p>
+Наград получено:
+<span class="cyan">
+${s.awards.length}/${NV.awards.length}
+</span>
+</p>
+
+<div class="progress">
+<div style="width:${
+s.awards.length/
+NV.awards.length*100
+}%"></div>
+</div>
+`;
+
+NV.awards.forEach((a,i)=>{
+
+let claimed=s.awards.includes(i);
+
+let done=a.test(s);
+
+html+=`
+<div class="line">
+
+<div>
+
+<b class="${claimed?"cyan":""}">
+${claimed?"✓ ":""}${a.name}
+</b>
+
+<small>${a.desc}</small>
+
+</div>
+
+<button
+onclick="UI.claimAward(${i})"
+${claimed||!done?"disabled":""}>
+
+${claimed?
+"Готово":
+"◆ "+NV.fmt(a.reward)}
+
+</button>
+
+</div>
+`;
+
+});
+
+html+=UI.button(
+"Назад",
+"UI.close()"
+);
+
+UI.panel(html,keep);
+
+};
+
+UI.claimAward = function(i){
+
+let a=NV.awards[i];
+
+if(!a||
+!a.test(NV.S)||
+NV.S.awards.includes(i))return;
+
+NV.S.awards.push(i);
+
+NV.reward(a.reward);
+
+NV.save();
+
+NV.tone(450,.45,.05,1000);
+
+UI.refresh();
+
+UI.achievements(true);
+
+UI.toast("Награда ◆ "+NV.fmt(a.reward));
+
+};
+
+UI.profile = function(){
+
+let s=NV.S;
+
+let minutes=Math.floor(s.totalTime/60);
+
+let hours=Math.floor(minutes/60);
+
+let favorite=s.shipKills.indexOf(
+Math.max(...s.shipKills)
+);
+
+let stats=[
+["Осколки","◆ "+NV.fmt(s.money)],
+["Рекорд волн",NV.fmt(s.best)],
+["Экспедиции",NV.fmt(s.runs)],
+["Уничтожено врагов",NV.fmt(s.kills)],
+["Побеждено боссов",NV.fmt(s.bosses)],
+["Лучшее число убийств",NV.fmt(s.bestKills)],
+["Максимальный уровень",NV.fmt(s.bestLevel)],
+["Открыто кораблей",s.owned.length+"/25"],
+["Всего заработано","◆ "+NV.fmt(s.totalMoney)],
+["Использовано ульт",NV.fmt(s.totalUlt)],
+["Использовано рывков",NV.fmt(s.totalDash)],
+["Легендарных улучшений",NV.fmt(s.legendary)],
+["Мифических улучшений",NV.fmt(s.mythic)],
+["Божественных улучшений",NV.fmt(s.divine)],
+["Время в бою",hours+" ч "+minutes%60+" мин"],
+["Лучший по убийствам",
+s.kills>0?NV.ships[favorite].name:"—"]
+];
+
+let html=`
+<h2>Профиль пилота</h2>
+
+<span class="tag cyan">
+NOVA • 02
+</span>
+`;
+
+stats.forEach(([name,value])=>{
+
+html+=`
+<div class="line">
+<span>${name}</span>
+<b class="cyan">${value}</b>
+</div>
+`;
+
+});
+
+html+=UI.button(
+"Назад",
+"UI.close()"
+);
+
+UI.panel(html);
+
+};
+
+UI.settings = function(){
+
+let s=NV.S;
+
+let options=[
+["sounds","Звуки"],
+["music","Музыка"],
+["effects","Визуальные эффекты"],
+["damageNumbers","Цифры урона"],
+["screenShake","Тряска экрана"]
+];
+
+let html=`
+<h2>Настройки</h2>
+`;
+
+options.forEach(([key,name])=>{
+
+html+=UI.button(
+name+": "+(s[key]?"ВКЛ":"ВЫКЛ"),
+"UI.toggle('"+key+"')"
+);
+
+});
+
+html+=`
+
+${UI.button(
+"Как играть",
+"UI.help()"
+)}
+
+<h3>Сохранения</h3>
+
+<p>
+Прогресс автоматически сохраняется
+на этом устройстве.
+</p>
+
+${UI.button(
+"Экспорт сохранения",
+"UI.exportSave()",
+"primary"
+)}
+
+${UI.button(
+"Загрузить сохранение",
+"NV.$('file').click()"
+)}
+
+${UI.button(
+"Начать всё заново",
+"UI.reset()",
+"danger"
+)}
+
+${UI.button(
+"Назад",
+"UI.close()"
+)}
+
+<p style="text-align:center">
+NOVA⁵ • ЭРА ТИТАНОВ • 0.2
+</p>
+`;
+
+UI.panel(html);
+
+};
+
+UI.toggle = function(key){
+
+if(![
+"sounds","music","effects",
+"damageNumbers","screenShake"
+].includes(key))return;
+
+NV.S[key]=!NV.S[key];
+
+NV.audioOn();
+
+NV.save();
+
+UI.settings();
+
+};
+
+UI.help = function(){
+
+UI.panel(`
+<h2>Как играть</h2>
+
+<p>
+◉ Зажми свободную область экрана
+и веди палец в нужную сторону.
+</p>
+
+<p>
+🔫 Оружие работает автоматически.
+У разных классов кораблей
+разные способы атаки.
+</p>
+
+<p>
+⚔️ Мечники атакуют вращающимися
+клинками в ближнем бою.
+</p>
+
+<p>
+⚡ Магические корабли выпускают
+молнии, перескакивающие
+между противниками.
+</p>
+
+<p>
+» Рывок позволяет быстро уклоняться.
+</p>
+
+<p class="purple">
+✦ Ульта заряжается при уничтожении
+врагов. Нажми на фиолетовую кнопку,
+когда заряд достигнет 100%.
+</p>
+
+<p class="cyan">
+Голубые кристаллы дают опыт.
+При повышении уровня выбирай
+одно из доступных улучшений.
+</p>
+
+<p class="gold">
+Золотые осколки нужны для покупки
+кораблей и развития лаборатории.
+</p>
+
+<p>
+Каждая пятая волна —
+сражение с боссом.
+</p>
+
+<p>
+Экспедиции бесконечные.
+После поражения временные улучшения
+сбрасываются, а постоянные остаются.
+</p>
+
+${UI.button(
+"Понятно",
+"UI.settings()",
+"primary"
+)}
+`);
+
+};
+
+UI.exportSave = function(){
+
+NV.save();
+
+let blob=new Blob(
+[JSON.stringify(NV.S)],
+{type:"application/json"}
+);
+
+let url=URL.createObjectURL(blob);
+
+let link=document.createElement("a");
+
+link.href=url;
+
+link.download="NOVA5_02_Save.json";
+
+document.body.appendChild(link);
+
+link.click();
+
+link.remove();
+
+setTimeout(()=>{
+URL.revokeObjectURL(url);
+},8000);
+
+};
+
+NV.$("file").onchange=async e=>{
+
+try{
+
+let file=e.target.files[0];
+
+if(!file)return;
+
+if(file.size>4000000)throw Error();
+
+let data=JSON.parse(await file.text());
+
+if(!NV.validSave(data))throw Error();
+
+if(!confirm(
+"Заменить текущий прогресс сохранением из файла?"
+))return;
+
+NV.run=null;
+
+NV.S={
+...NV.fresh(),
+...data
+};
+
+NV.S.owned=[...new Set(NV.S.owned)];
+
+NV.S.awards=[...new Set(NV.S.awards)];
+
+NV.save();
+
+UI.home();
+
+UI.toast("Сохранение загружено");
+
+}catch(err){
+
+UI.toast("Этот файл сохранения не подходит");
+
+}finally{
+
+e.target.value="";
+
+}
+
+};
+
+UI.reset = function(){
+
+if(!confirm(
+"Сбросить весь прогресс NOVA⁵ 0.2? "+
+"Сначала рекомендуется сделать экспорт."
+))return;
+
+if(!confirm(
+"Точно удалить корабли, осколки и улучшения?"
+))return;
+
+NV.run=null;
+
+NV.S=NV.fresh();
+
+NV.ensureDaily();
+
+NV.save();
+
+UI.home();
+
+UI.toast("Новая история началась");
+
+};
+
+UI.pause = function(){
+
+if(NV.mode!=="game"||!NV.run)return;
+
+NV.mode="pause";
+
+if(NV.game.release){
+NV.game.release();
+}
+
+NV.$("hud").classList.add("hide");
+
+NV.save();
+
+let r=NV.run;
+let p=r.p;
+
+UI.panel(`
+<h2>Пауза</h2>
+
+<div class="line">
+<span>Корабль</span>
+<b class="cyan">
+${NV.ships[NV.S.ship].name}
+</b>
+</div>
+
+<div class="line">
+<span>Волна</span>
+<b>${NV.fmt(r.wave)}</b>
+</div>
+
+<div class="line">
+<span>Уровень</span>
+<b>${NV.fmt(r.level)}</b>
+</div>
+
+<div class="line">
+<span>Уничтожено</span>
+<b>${NV.fmt(r.kills)}</b>
+</div>
+
+<div class="line">
+<span>Добыча</span>
+<b class="gold">◆ ${NV.fmt(r.gold)}</b>
+</div>
+
+<div class="line">
+<span>Здоровье</span>
+<b class="red">
+${Math.ceil(p.hp)} / ${Math.ceil(p.max)}
+</b>
+</div>
+
+<div class="line">
+<span>Урон</span>
+<b>${Number(p.damage).toFixed(1)}</b>
+</div>
+
+<div class="line">
+<span>Заряд ульты</span>
+<b class="purple">
+${Math.floor(p.ult)}%
+</b>
+</div>
+
+${UI.button(
+"Продолжить",
+"UI.resume()",
+"primary"
+)}
+
+${UI.button(
+"Мои способности",
+"UI.abilities()",
+"special"
+)}
+
+${UI.button(
+"Сохранить и выйти",
+"UI.leave()"
+)}
+
+${UI.button(
+"Завершить экспедицию",
+"UI.retreat()",
+"danger"
+)}
+`);
+
+};
+
+UI.abilities = function(){
+
+if(!NV.run)return;
+
+let r=NV.run;
+
+let html=`
+<h2>Мои способности</h2>
+`;
+
+let list=Array.isArray(r.picks)?
+r.picks:[];
+
+if(!list.length){
+
+html+=`
+<p>
+У тебя пока нет улучшений
+в этой экспедиции.
+</p>
+`;
+
+}
+
+list.forEach(a=>{
+
+let perk=NV.perks[a.id];
+
+if(!perk)return;
+
+let color=NV.rarityColors[a.rarity];
+
+html+=`
+<div class="labCard">
+
+<div class="rarity"
+style="color:${color}">
+${NV.rarityNames[a.rarity]}
+</div>
+
+<h3 style="margin-top:7px">
+${perk.name}
+</h3>
+
+<small>
+${perk.desc(a.rarity)}
+</small>
+
+</div>
+`;
+
+});
+
+html+=UI.button(
+"Назад",
+"UI.backToPause()"
+);
+
+UI.panel(html);
+
+};
+
+UI.backToPause = function(){
+
+if(!NV.run)return;
+
+NV.mode="game";
+
+UI.pause();
+
+};
+
+UI.resume = function(){
+
+if(!NV.run)return;
+
+NV.audioOn();
+
+NV.mode="game";
+
+NV.run.p.inv=Math.max(
+NV.run.p.inv||0,.8
+);
+
+UI.close();
+
+NV.$("hud").classList.remove("hide");
+
+};
+
+UI.leave = function(){
+
+if(!NV.run)return;
+
+NV.save();
+
+UI.home();
+
+};
+
+UI.retreat = function(){
+
+if(!NV.run)return;
+
+if(confirm(
+"Завершить экспедицию и забрать заработанные осколки?"
+)){
+
+NV.game.finish(true);
+
+}
+
+};
+
+UI.updateSkills = function(){
+
+if(!NV.run)return;
+
+let p=NV.run.p;
+
+let charge=NV.clamp(
+Math.floor(p.ult||0),0,100
+);
+
+let dash=NV.$("dash");
+
+let ult=NV.$("ult");
+
+let dashText=p.dash>0?
+p.dash.toFixed(1):"»";
+
+if(NV.$("dashValue").textContent!==dashText){
+
+NV.$("dashValue").textContent=dashText;
+
+}
+
+dash.style.opacity=p.dash>0?.5:1;
+
+let ultText=charge>=100?
+"✦":charge+"%";
+
+if(NV.$("ultValue").textContent!==ultText){
+
+NV.$("ultValue").textContent=ultText;
+
+}
+
+ult.classList.toggle(
+"ready",
+charge>=100
+);
+
+};
+
+NV.$("dash").addEventListener(
+"pointerdown",
+e=>{
+
+e.preventDefault();
+
+if(NV.mode==="game"){
+
+NV.audioOn();
+
+NV.game.dash();
+
+}
+
+}
+);
+
+NV.$("ult").addEventListener(
+"pointerdown",
+e=>{
+
+e.preventDefault();
+
+if(NV.mode==="game"){
+
+NV.audioOn();
+
+NV.weapons.ultimate();
+
+}
+
+}
+);
+
+document.addEventListener(
+"visibilitychange",
+()=>{
+
+if(document.hidden){
+
+if(NV.mode==="game"){
+
+UI.pause();
+
+}
+
+if(NV.mode!=="boot"){
+
+NV.save();
+
+}
+
+if(NV.audio){
+
+NV.audio.suspend().catch(()=>{});
+
+}
+
+}
+
+}
+);
+
+addEventListener("pagehide",()=>{
+
+if(NV.mode!=="boot")NV.save();
+
+});
+
+document.addEventListener(
+"contextmenu",
+e=>e.preventDefault()
+);
+
+NV.boot = function(){
+
+let missing=[];
+
+if(!NV.ships||
+!NV.research||
+!NV.awards){
+
+missing.push("data.js");
+
+}
+
+if(!NV.weapons){
+
+missing.push("weapons.js");
+
+}
+
+if(!NV.game){
+
+missing.push("game.js");
+
+}
+
+if(!NV.graphics){
+
+missing.push("graphics.js");
+
+}
+
+if(missing.length){
+
+NV.$("loader").style.display="none";
+
+NV.$("bootText").textContent=
+"Ожидание файлов игры: "+
+missing.join(", ");
+
+return;
+
+}
+
+try{
+
+NV.load();
+
+NV.ensureDaily();
+
+NV.resize();
+
+if(NV.game.init){
+NV.game.init();
+}
+
+if(NV.graphics.init){
+NV.graphics.init();
+}
+
+NV.$("boot").classList.add("hide");
+
+UI.home();
+
+if("serviceWorker" in navigator&&
+location.protocol==="https:"){
+
+navigator.serviceWorker
+.register("./sw.js")
+.catch(()=>{});
+
+}
+
+}catch(err){
+
+NV.$("boot").classList.remove("hide");
+
+NV.$("loader").style.display="none";
+
+NV.$("bootText").textContent=
+"Ошибка запуска: "+err.message;
+
+console.error(err);
+
+}
+
+};
+
+</script>
+
+<script src="./data.js"></script>
+<script src="./weapons.js"></script>
+<script src="./game.js"></script>
+<script src="./graphics.js"></script>
+
+<script>
+NV.boot();
+</script>
+
+</body>
+</html>
