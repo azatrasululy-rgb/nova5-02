@@ -306,7 +306,7 @@ G.joy.dy=0;
 G.controls=function(){
 const c=N.canvas;
 c.addEventListener("pointerdown",e=>{
-if(N.mode!=="game"||G.joy.id!==null)return;
+if(N.mode!=="game"||G.joy.id!==null||e.clientX>innerWidth*.55)return;
 N.audioOn();
 G.joy={
 id:e.pointerId,
@@ -1024,6 +1024,8 @@ W.burst(p.x,p.y,N.ships[S().ship].color,2);
 p.x+=p.vx*dt;
 p.y+=p.vy*dt;
 }
+
+if(Math.hypot(dx,dy)>.15)p.face=Math.atan2(dy,dx);
 
 if(Math.hypot(dx,dy)>.15&&
 ["blade","pulse","summon","void"].includes(p.activeKind)){

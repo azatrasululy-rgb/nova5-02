@@ -894,7 +894,7 @@ function player(r){
   let a=Math.atan2(p.dashY,p.dashX);
   for(let j=3;j>=1;j--){
    fade(.42/j,()=>ship(i,x-cos(a)*j*13,
-    y-sin(a)*j*13,p.dir,1));
+    y-sin(a)*j*13,(p.face??p.dir),1));
   }
  }
  if(p.activeKind==="blade"||omega){
@@ -923,7 +923,7 @@ function player(r){
  }
  for(let z of r.allies){
   fade(z.type==="fleet"?.95:.58,()=>{
-   ship(i,z.x,z.y,p.dir,.7);
+   ship(i,z.x,z.y,(p.face??p.dir),.7);
    if(z.type==="mirror"){
     let l=N.weapons.bladeData().length*.75;
     sword(z.x,z.y,p.bladeAngle,l,col);
@@ -932,7 +932,7 @@ function player(r){
   });
  }
  fade(p.inv>0?.7+.25*sin(t*35):1,()=>{
-  ship(i,x,y,p.dir,1,p.ultTime>0);
+  ship(i,x,y,(p.face??p.dir),1,p.ultTime>0);
  });
  if(p.shield>0){
   circle(x,y,23,"#78deff",1.4);
@@ -1042,27 +1042,15 @@ function hud(r){
    "СЕКТОР ОЧИЩЕН";
   let color=intro?(isBoss?"#ff668b":sec.accent):
    "#69ffbf";
-  let Y=H*.39;
   let alpha=clamp(r.timer*2.3,0,1);
   fade(alpha,()=>{
-   let g=c.createLinearGradient(0,0,W,0);
-   g.addColorStop(0,"transparent");
-   g.addColorStop(.18,"#071127ed");
-   g.addColorStop(.82,"#071127ed");
-   g.addColorStop(1,"transparent");
-   c.fillStyle=g;
-   c.fillRect(0,Y-51,W,108);
-   line(53,Y-47,W-53,Y-47,color,1);
-   line(53,Y+51,W-53,Y+51,color,1);
-   txt(title,W/2,Y-12,23,color,"center",900,W-30);
+   let X=W-14,Y=108;
+   txt(title,X,Y,14,color,"right",900,W*.5);
    if(intro){
-    txt(isBoss?"ОБНАРУЖЕН ТИТАН":sec.name,
-     W/2,Y+13,12,white);
-    if(ev&&r.event)
-     txt(ev.name,W/2,Y+33,12,ev.color);
+    txt(isBoss?"ОБНАРУЖЕН ТИТАН":sec.name,X,Y+17,10,white,"right");
+    if(ev&&r.event)txt(ev.name,X,Y+32,10,ev.color,"right");
    }else{
-    txt("◆ "+N.fmt(r.gold)+"  •  "+r.kills+" УНИЧТОЖЕНО",
-     W/2,Y+17,12,"#d7eeff");
+    txt("◆ "+N.fmt(r.gold)+"  •  "+r.kills,X,Y+17,10,"#d7eeff","right");
    }
   });
  }

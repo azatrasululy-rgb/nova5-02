@@ -824,7 +824,8 @@ UI.toast("Новая форма: "+N.classes[p.activeKind]);
 W.ring(p.x,p.y,160,"#ffffff");
 }
 }
-if(p.kind==="omega"&&p.ultTime>0){
+if(N.manualFire&&!N.firing){
+}else if(p.kind==="omega"&&p.ultTime>0){
 for(let k of ["blade","lightning","laser","rocket","summon"]){
 W.attack(k,dt);
 }

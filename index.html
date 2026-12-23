@@ -646,6 +646,15 @@ button{min-height:44px;padding:12px}
 #home{overflow-y:auto;justify-content:flex-start}
 .logo{margin-top:12px}
 }
+/* прозрачное управление */
+#ult,#dash,#fire,#mode,#pause{opacity:.45;}
+#ult.ready{opacity:.75;}
+#ult:active,#dash:active,#fire:active{opacity:.85;}
+#fire{width:96px;height:96px;right:18px;bottom:max(28px,env(safe-area-inset-bottom));border:2px solid #ff9c8a;background:#5a2030aa;color:#ffd0c8;}
+#dash{width:70px;height:70px;right:126px;}
+#ult{width:80px;height:80px;bottom:max(140px,calc(env(safe-area-inset-bottom) + 112px));}
+#mode{width:54px;height:54px;right:112px;bottom:max(122px,calc(env(safe-area-inset-bottom) + 94px));font-size:11px;border:1px solid #fff8;background:#10213daa;color:#fff;}
+#toast{top:calc(env(safe-area-inset-top) + 130px);left:auto;right:10px;transform:none;max-width:48%;font-size:11px;padding:7px 10px;text-align:right;background:#10213d99;}
 </style>
 </head>
 
@@ -741,6 +750,9 @@ NOVA⁵ • VERSION 0.2
 <small>УЛЬТА</small>
 </button>
 
+<button id="fire" class="skill"><span>✦</span><small>ОГОНЬ</small></button>
+<button id="mode" class="skill">АВТО</button>
+
 <button id="dash" class="skill">
 <span id="dashValue">»</span>
 <small>РЫВОК</small>
@@ -782,8 +794,8 @@ NV.$ = id => document.getElementById(id);
 NV.canvas = NV.$("game");
 NV.ctx = NV.canvas.getContext("2d");
 
-NV.W = 390;
-NV.H = 844;
+NV.W = 500;
+NV.H = 1082;
 
 NV.mode = "boot";
 NV.run = null;
@@ -866,9 +878,9 @@ const d=Math.min(
 window.devicePixelRatio||1,2
 );
 
-NV.W=390;
+NV.W=500;
 
-NV.H=390*innerHeight/innerWidth;
+NV.H=500*innerHeight/innerWidth;
 
 NV.canvas.width=Math.round(innerWidth*d);
 NV.canvas.height=Math.round(innerHeight*d);
@@ -2607,5 +2619,16 @@ console.error(err);
 NV.boot();
 </script>
 
+<script>
+(()=>{
+const f=NV.$("fire"),m=NV.$("mode");
+const show=()=>{m.textContent=NV.manualFire?"РУЧН":"АВТО";f.style.display=NV.manualFire?"":"none";};
+try{NV.manualFire=localStorage.getItem("nv_fire")==="1"}catch{}
+m.addEventListener("pointerdown",e=>{e.preventDefault();NV.manualFire=!NV.manualFire;NV.firing=false;try{localStorage.setItem("nv_fire",NV.manualFire?"1":"0")}catch{}show();});
+f.addEventListener("pointerdown",e=>{e.preventDefault();NV.audioOn();try{f.setPointerCapture(e.pointerId)}catch{}NV.firing=true;});
+for(const n of ["pointerup","pointercancel","lostpointercapture"])f.addEventListener(n,()=>NV.firing=false);
+show();
+})();
+</script>
 </body>
 </html>

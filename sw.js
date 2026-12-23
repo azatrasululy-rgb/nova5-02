@@ -1,7 +1,7 @@
 "use strict";
 
 const PREFIX="nova5-02-offline-";
-const CACHE=PREFIX+"v1";
+const CACHE=PREFIX+"v2";
 
 const FILES=[
  "./",
