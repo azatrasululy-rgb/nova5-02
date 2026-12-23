@@ -487,8 +487,14 @@ y=origin.y+A(-22,22);
 let elite=forceElite||Math.random()<d.elite+(r.event===7?.23:0);
 let variant=elite?Math.floor(A(0,N.elites.length)):-1;
 let v=elite?N.elites[variant]:null;
-let hp=t.hp*d.hp*(v?v.hp:1);
+let hp=t.hp*d.hp*(v?v.hp:1)*(1+Math.min(1,r.wave*.03));
+const sh=r.wave>5&&Math.random()<Math.min(.45,.18+(r.wave-5)*.015);
+const melee=r.wave>=3&&!["shooter","barrage","heal","spawn"].includes(t.behavior)&&Math.random()<.35;
 r.enemies.push({
+shieldType:sh?(Math.random()<.5?"magic":"phys"):null,
+shieldHp:sh?hp*Math.min(2,.5+(r.wave-5)*.05):0,
+absorb:Math.min(.9,.6+(r.wave-5)*.015),
+melee,swing:0,
 id:r.nextId++,type,x,y,
 hp,max:hp,
 r:t.radius*(elite?1.16:1),
@@ -511,7 +517,7 @@ let r=R(),d=N.difficulty(r.wave);
 let b=N.getBoss(r.wave);
 let count=b.pattern==="twins"?2:1;
 for(let i=0;i<count;i++){
-let hp=b.hp*d.boss*(1+b.cycle*.45);
+let hp=b.hp*d.boss*(1+b.cycle*.45)*4;
 r.enemies.push({
 id:r.nextId++,type:-1,
 boss:true,bossIndex:b.index,
@@ -519,7 +525,7 @@ x:count===2?N.W*(i?.72:.28):N.W/2,
 y:155,
 hp,max:hp,r:b.radius,
 speed:b.speed*Math.min(1.8,d.speed),
-damage:b.damage*d.bossDamage,
+damage:b.damage*d.bossDamage*1.5,
 color:i?b.secondary:b.color,
 armor:b.pattern==="titan"?.30:0,
 pattern:b.pattern,phase:1,twin:i,
@@ -599,6 +605,12 @@ let sp=e.speed;
 let dir=a+Math.sin(e.age*.9)*.65;
 if(d<145)sp*=.25;
 e.other-=dt;
+e.cool-=dt*.6;
+if(e.other<=0){
+const kinds={spider:[1,1],queen:[0,4],emperor:[7,11]}[e.pattern]||[0,1];
+if(r.enemies.length<30)for(let i=0;i<(hard?4:2);i++)G.spawnEnemy(kinds[i%2],e,hard&&i===0);
+e.other=hard?6:9;
+}
 e.angle+=dt*(hard?1.5:.85);
 
 if(e.pattern==="serpent"){
@@ -766,7 +778,7 @@ break;
 case "shooter":
 if(d<170)sp*=d<110?-.5:.05;
 if(e.cool<=0){
-G.enemyShot(e,a,145,.85);
+G.enemyShot(e,a,165,1.25);
 e.cool=2.2;
 }
 break;
@@ -827,7 +839,7 @@ break;
 case "barrage":
 if(d<150)sp*=.4;
 if(e.cool<=0){
-for(let i=-1;i<=1;i++)G.enemyShot(e,a+i*.2,155,.65);
+for(let i=-1;i<=1;i++)G.enemyShot(e,a+i*.2,170,.9);
 e.cool=1.8;
 }
 break;
@@ -842,6 +854,11 @@ e.y=C(e.y,-40,N.H+40);
 if(e.boss){
 e.x=C(e.x,e.r,N.W-e.r);
 e.y=C(e.y,110,N.H-e.r);
+}
+
+if(e.melee){
+e.swing=Math.max(0,e.swing-step);
+if(e.swing<=0&&d<e.r+38){G.hurt(e.damage*1.3,e);e.swing=1.1;}
 }
 
 if(D(e,p)<e.r+10){

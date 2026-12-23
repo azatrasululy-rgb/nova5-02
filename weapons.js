@@ -120,6 +120,10 @@ let crit=!o.noCrit&&Math.random()<p.crit;
 let v=damage*(crit?p.critDamage:1);
 if(e.boss||e.elite)v*=1+p.bossDamage;
 if(!o.ignoreArmor)v*=1-C(e.armor||0,0,.8);
+if(e.shieldHp>0){
+const type=["lightning","fire","ice","laser","void","pulse"].includes(p.activeKind)?"magic":"phys";
+if(e.shieldType===type){e.shieldHp-=v;v*=1-e.absorb;}
+}
 if(!e.boss&&p.execute>0&&e.hp/e.max<p.execute)v=Math.max(v,e.hp);
 if(Math.random()<p.doubleHit)v*=2;
 v=Math.max(.1,v);

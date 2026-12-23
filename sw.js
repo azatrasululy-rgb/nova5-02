@@ -1,15 +1,15 @@
 "use strict";
 
 const PREFIX="nova5-02-offline-";
-const CACHE=PREFIX+"v5";
+const CACHE=PREFIX+"v6";
 
 const FILES=[
  "./",
  "./index.html",
- "./data.js?v=5",
- "./weapons.js?v=5",
- "./game.js?v=5",
- "./graphics.js?v=5"
+ "./data.js?v=6",
+ "./weapons.js?v=6",
+ "./game.js?v=6",
+ "./graphics.js?v=6"
 ];
 
 self.addEventListener("install",event=>{

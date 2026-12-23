@@ -1056,6 +1056,20 @@ function hud(r){
  }
 }
 
+const enemyBase=enemy;
+enemy=function(e,p){
+ enemyBase(e,p);
+ if(e.shieldHp>0){
+  const col=e.shieldType==="magic"?"#c77dff":"#ffd166";
+  circle(e.x,e.y,e.r+6,col,2.5);
+  fade(.15,()=>circle(e.x,e.y,e.r+6,col));
+ }
+ if(e.melee){
+  const a=Math.atan2(p.y-e.y,p.x-e.x)+(e.swing>.8?(e.swing-.95)*7:.7);
+  line(e.x+cos(a)*e.r,e.y+sin(a)*e.r,e.x+cos(a)*(e.r+18),e.y+sin(a)*(e.r+18),"#ff5d73",3);
+ }
+};
+
 V.draw=function(dt){
  c=N.ctx;
  if(!c||!N.S)return;
