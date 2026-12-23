@@ -655,6 +655,7 @@ button{min-height:44px;padding:12px}
 #ult{width:80px;height:80px;bottom:max(140px,calc(env(safe-area-inset-bottom) + 112px));}
 #mode{width:54px;height:54px;right:112px;bottom:max(122px,calc(env(safe-area-inset-bottom) + 94px));font-size:11px;border:1px solid #fff8;background:#10213daa;color:#fff;}
 #toast{top:calc(env(safe-area-inset-top) + 130px);left:auto;right:10px;transform:none;max-width:48%;font-size:11px;padding:7px 10px;text-align:right;background:#10213d99;}
+#cannon{width:66px;height:66px;right:18px;bottom:max(232px,calc(env(safe-area-inset-bottom) + 204px));font-size:11px;background:#5a4a20aa;border:2px solid #ffd36b;color:#fff;opacity:.55}
 </style>
 </head>
 
@@ -794,8 +795,8 @@ NV.$ = id => document.getElementById(id);
 NV.canvas = NV.$("game");
 NV.ctx = NV.canvas.getContext("2d");
 
-NV.W = 430;
-NV.H = 931;
+NV.W = 390;
+NV.H = 844;
 
 NV.mode = "boot";
 NV.run = null;
@@ -865,7 +866,7 @@ divine:0,
 bestKills:0,
 bestLevel:0,
 
-shipKills:Array(25).fill(0),
+shipKills:Array(33).fill(0),
 
 run:null
 };
@@ -878,9 +879,9 @@ const d=Math.min(
 window.devicePixelRatio||1,2
 );
 
-NV.W=430;
+NV.W=390;
 
-NV.H=430*innerHeight/innerWidth;
+NV.H=390*innerHeight/innerWidth;
 
 NV.canvas.width=Math.round(innerWidth*d);
 NV.canvas.height=Math.round(innerHeight*d);
@@ -951,8 +952,8 @@ if(!Number.isFinite(d.totalTime)||
 d.totalTime<0)return false;
 
 if(!Array.isArray(d.owned)||
-d.owned.length>25||
-!d.owned.every(n=>number(n)&&n<25)||
+d.owned.length>33||
+!d.owned.every(n=>number(n)&&n<33)||
 !d.owned.includes(0)||
 !d.owned.includes(d.ship))return false;
 
@@ -961,7 +962,7 @@ d.lab.length!==15||
 !d.lab.every(n=>number(n)&&n<=20))return false;
 
 if(!Array.isArray(d.shipKills)||
-d.shipKills.length!==25||
+d.shipKills.length<25||
 !d.shipKills.every(number))return false;
 
 if(!Array.isArray(d.awards)||
@@ -1418,11 +1419,11 @@ let html=`
 
 <p>
 Открыто кораблей:
-<b class="cyan">${s.owned.length}/25</b>
+<b class="cyan">${s.owned.length}/33</b>
 </p>
 
 <div class="progress">
-<div style="width:${s.owned.length/25*100}%"></div>
+<div style="width:${s.owned.length/33*100}%"></div>
 </div>
 
 ${s.run?`
@@ -1919,7 +1920,7 @@ let stats=[
 ["Побеждено боссов",NV.fmt(s.bosses)],
 ["Лучшее число убийств",NV.fmt(s.bestKills)],
 ["Максимальный уровень",NV.fmt(s.bestLevel)],
-["Открыто кораблей",s.owned.length+"/25"],
+["Открыто кораблей",s.owned.length+"/33"],
 ["Всего заработано","◆ "+NV.fmt(s.totalMoney)],
 ["Использовано ульт",NV.fmt(s.totalUlt)],
 ["Использовано рывков",NV.fmt(s.totalDash)],
@@ -2624,10 +2625,11 @@ console.error(err);
 
 </script>
 
-<script src="./data.js?v=7"></script>
-<script src="./weapons.js?v=7"></script>
-<script src="./game.js?v=7"></script>
-<script src="./graphics.js?v=7"></script>
+<script src="./data.js?v=8"></script>
+<script src="./weapons.js?v=8"></script>
+<script src="./game.js?v=8"></script>
+<script src="./graphics.js?v=8"></script>
+<script src="./ships.js?v=8"></script>
 
 <script>
 NV.boot();
