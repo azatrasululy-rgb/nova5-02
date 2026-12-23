@@ -794,8 +794,8 @@ NV.$ = id => document.getElementById(id);
 NV.canvas = NV.$("game");
 NV.ctx = NV.canvas.getContext("2d");
 
-NV.W = 500;
-NV.H = 1082;
+NV.W = 430;
+NV.H = 931;
 
 NV.mode = "boot";
 NV.run = null;
@@ -878,9 +878,9 @@ const d=Math.min(
 window.devicePixelRatio||1,2
 );
 
-NV.W=500;
+NV.W=430;
 
-NV.H=500*innerHeight/innerWidth;
+NV.H=430*innerHeight/innerWidth;
 
 NV.canvas.width=Math.round(innerWidth*d);
 NV.canvas.height=Math.round(innerHeight*d);
@@ -2610,10 +2610,10 @@ console.error(err);
 
 </script>
 
-<script src="./data.js?v=3"></script>
-<script src="./weapons.js?v=3"></script>
-<script src="./game.js?v=3"></script>
-<script src="./graphics.js?v=3"></script>
+<script src="./data.js?v=5"></script>
+<script src="./weapons.js?v=5"></script>
+<script src="./game.js?v=5"></script>
+<script src="./graphics.js?v=5"></script>
 
 <script>
 NV.boot();

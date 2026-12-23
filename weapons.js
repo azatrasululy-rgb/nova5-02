@@ -830,6 +830,10 @@ for(let k of ["blade","lightning","laser","rocket","summon"]){
 W.attack(k,dt);
 }
 }else W.attack(p.activeKind,dt);
+if(!N.manualFire||N.firing){
+const t=W.nearest(p,450);
+if(t)p.face=Math.atan2(t.y-p.y,t.x-p.x);
+}
 W.satellites(dt);
 W.updateShots(dt);
 W.updateHoles(dt);
