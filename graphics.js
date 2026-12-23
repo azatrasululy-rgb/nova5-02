@@ -204,6 +204,7 @@ function background(wave){
 }
 
 function ship(i,x,y,a,scale=1,power=false){
+ if(N.art&&N.art[i]){at(x,y,a+PI/2,scale,()=>N.art[i](c,t,power));return;}
  const d=N.ships[i]||N.ships[0];
  const col=d.color;
  at(x,y,a+PI/2,scale,()=>{
