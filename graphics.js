@@ -918,8 +918,9 @@ function player(r){
   let a=p.satAngle+j*T/n;
   let X=x+cos(a)*53,Y=y+sin(a)*53;
   arc(x,y,53,a-.3,a,col,1.6);
-  circle(X,Y,5,col);
-  circle(X,Y,2,white);
+  arc(X,Y,10,a-1.1,a+1.1,"#9ff6ff",3);
+  for(let k=0;k<3;k++){const q=t*4+k*T/3;line(X,Y,X+cos(q)*7,Y+sin(q)*7,col,2);}
+  circle(X,Y,2.5,white);
  }
  for(let z of r.allies){
   fade(z.type==="fleet"?.95:.58,()=>{
@@ -1068,6 +1069,30 @@ enemy=function(e,p){
   const a=Math.atan2(p.y-e.y,p.x-e.x)+(e.swing>.8?(e.swing-.95)*7:.7);
   line(e.x+cos(a)*e.r,e.y+sin(a)*e.r,e.x+cos(a)*(e.r+18),e.y+sin(a)*(e.r+18),"#ff5d73",3);
  }
+};
+
+const playerBase=player;
+player=function(r){
+ const p=r.p,col=N.ships[N.S.ship].color;
+ if(p.ultFx>0){
+  const k=1-p.ultFx/1.4;
+  fade(Math.min(1,p.ultFx),()=>{
+   glow(p.x,p.y,90+k*200,col,.5);
+   for(let j=0;j<3;j++)circle(p.x,p.y,20+((k+j/3)%1)*260,j===1?white:col,3);
+   for(let j=0;j<16;j++){
+    const a=j*T/16+t;
+    line(p.x+cos(a)*40,p.y+sin(a)*40,p.x+cos(a)*(90+k*220),p.y+sin(a)*(90+k*220),j%2?col:white,2);
+   }
+  });
+ }
+ if(p.ultTime>0){
+  for(let j=0;j<6;j++){
+   const a=t*2+j*T/6,b=a+T/3;
+   line(p.x+cos(a)*42,p.y+sin(a)*42,p.x+cos(b)*42,p.y+sin(b)*42,col,1.5);
+   circle(p.x+cos(-a)*58,p.y+sin(-a)*58,2.5,white);
+  }
+ }
+ playerBase(r);
 };
 
 V.draw=function(dt){

@@ -1588,6 +1588,18 @@ UI.hangar(true);
 
 };
 
+UI.labReset = function(){
+const s=NV.S;
+if(s.run){UI.toast("Сначала заверши забег");return;}
+let back=0;
+s.lab.forEach((lv,i)=>{for(let k=0;k<lv;k++)back+=NV.labCost(i,k);});
+if(!back||!confirm("Сбросить усиления и вернуть ◆ "+back+"?"))return;
+s.money+=back;
+s.lab.fill(0);
+NV.save();
+UI.lab(true);
+};
+
 UI.lab = function(keep=false){
 
 let s=NV.S;
@@ -1616,6 +1628,8 @@ ${UI.button(
 "UI.close()"
 )}
 `;
+
+html+=`<button onclick="UI.labReset()">↩ Вернуть все усиления</button>`;
 
 NV.research.forEach((a,i)=>{
 
@@ -2610,10 +2624,10 @@ console.error(err);
 
 </script>
 
-<script src="./data.js?v=6"></script>
-<script src="./weapons.js?v=6"></script>
-<script src="./game.js?v=6"></script>
-<script src="./graphics.js?v=6"></script>
+<script src="./data.js?v=7"></script>
+<script src="./weapons.js?v=7"></script>
+<script src="./game.js?v=7"></script>
+<script src="./graphics.js?v=7"></script>
 
 <script>
 NV.boot();

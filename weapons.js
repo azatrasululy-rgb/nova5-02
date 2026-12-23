@@ -122,13 +122,14 @@ if(e.boss||e.elite)v*=1+p.bossDamage;
 if(!o.ignoreArmor)v*=1-C(e.armor||0,0,.8);
 if(e.shieldHp>0){
 const type=["lightning","fire","ice","laser","void","pulse"].includes(p.activeKind)?"magic":"phys";
-if(e.shieldType===type){e.shieldHp-=v;v*=1-e.absorb;}
+if(e.shieldType===type){e.shieldHp-=v*(1+(p.shieldBreak||0));v*=1-e.absorb;}
 }
 if(!e.boss&&p.execute>0&&e.hp/e.max<p.execute)v=Math.max(v,e.hp);
 if(Math.random()<p.doubleHit)v*=2;
 v=Math.max(.1,v);
 e.hp-=v;
 e.flash=.08;
+if(p.leech&&Math.random()<.15)p.hp=Math.min(p.max,p.hp+p.leech);
 if(o.burn){
 e.burn=Math.max(e.burn||0,o.burn);
 e.burnDamage=Math.max(e.burnDamage||0,p.damage*.42);
@@ -554,6 +555,9 @@ let count=p.sat+(N.S.ship===4&&p.ultTime>0?6:0);
 for(let i=0;i<count;i++){
 let a=p.satAngle+i*T/count;
 let x=p.x+Math.cos(a)*53,y=p.y+Math.sin(a)*53;
+for(let b of R().hostile){
+if(b.life>0&&Math.hypot(x-b.x,y-b.y)<b.r+13){b.life=0;W.burst(b.x,b.y,"#7effff",5);}
+}
 for(let e of R().enemies){
 if(e.hp<=0||(e.satCD||0)>0)continue;
 if(Math.hypot(x-e.x,y-e.y)<e.r+8){
@@ -654,6 +658,7 @@ return;
 }
 if(p.ultTime>0)return;
 p.ult=0;
+p.ultFx=1.4;
 p.ultTime=s.extra.ultDuration||0;
 p.ultTick=0;
 N.S.totalUlt++;
@@ -815,6 +820,7 @@ W.fx=W.fx.filter(a=>{
 a.life-=dt;return a.life>0;
 });
 W.status(dt);
+p.ultFx=Math.max(0,(p.ultFx||0)-dt);
 W.ultTick(dt);
 p.droneAngle+=dt*1.4;
 if(p.kind==="omega"){

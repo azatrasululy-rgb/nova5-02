@@ -39,6 +39,11 @@ t=>label+" +"+(t>=4?2:1),
 p=>p[key]<max);
 }
 
+stat("Разрушитель щитов",null,"shieldBreak",.25,"Урон по щитам",2,true);
+stat("Вампиризм",null,"leech",.4,"Лечение за попадание",3);
+perk("Спутник-отражатель",null,t=>"+1 спутник: сбивает пули",(p,t)=>p.sat++,p=>p.sat<6);
+perk("Форсаж",null,t=>"Скорость полёта +"+Math.round(7*pow(t))+"%",(p,t)=>p.speed*=1+.07*pow(t),p=>p.speed<420);
+
 perk("Энергетическое ядро",null,
 t=>"Урон оружия +"+Math.round(16*pow(t))+"%",
 (p,t)=>p.damage*=1+.16*pow(t));
@@ -1127,7 +1132,7 @@ return;
 }
 }
 
-if(r.xp>=r.need){
+if(r.xp>=r.need&&r.phase==="clear"){
 G.levelUp();
 return;
 }
