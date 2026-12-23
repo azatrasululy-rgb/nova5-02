@@ -954,7 +954,7 @@ function player(r){
 function hud(r){
  let W=N.W,H=N.H,p=r.p;
  let top=Math.max(32,H*.065);
- let x=11,y=top;
+ let x=3,y=top;
  let w=276;
  let sec=N.getSector(r.wave);
  let ev=N.events[r.event];
@@ -969,6 +969,7 @@ function hud(r){
    c.fillRect(0,0,W,H);
   });
  }
+ c.save();c.translate(x,y);c.scale(1.14,1.14);c.translate(-x,-y);
  box(x,y,w,82,16,"rgba(4,10,26,.82)");
  txt("ВОЛНА "+r.wave,x+12,y+14,13,white,"left",800);
  txt("УР. "+r.level,x+112,y+14,11,"#91dcff","left");
@@ -994,6 +995,7 @@ function hud(r){
  }else{
   txt("NOVA⁵",x+w-12,y+72,10,"#8999bb","right");
  }
+ c.restore();
 
  if(p.ultTime>0){
   box(12,y+88,135,24,10,"#0a1730df");
@@ -1068,7 +1070,10 @@ enemy=function(e,p){
  }
  if(e.melee){
   const a=Math.atan2(p.y-e.y,p.x-e.x)+(e.swing>.8?(e.swing-.95)*7:.7);
-  line(e.x+cos(a)*e.r,e.y+sin(a)*e.r,e.x+cos(a)*(e.r+18),e.y+sin(a)*(e.r+18),"#ff5d73",3);
+  c.save();c.translate(e.x,e.y);c.rotate(a);c.translate(e.r,0);
+   c.beginPath();c.moveTo(8,-3.5);c.lineTo(27,-2.5);c.lineTo(34,0);c.lineTo(27,2.5);c.lineTo(8,3.5);c.closePath();c.fillStyle="#e6edf7";c.fill();c.strokeStyle="#4a5870";c.lineWidth=1;c.stroke();
+   line(10,0,26,0,"#8fa0b8",1);line(7,-8,7,8,"#d9a93f",3.5);line(-1,0,7,0,"#7a4a28",4);circle(-2,0,2.8,"#d9a93f");
+   c.restore();
  }
 };
 
