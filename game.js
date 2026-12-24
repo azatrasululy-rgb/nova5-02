@@ -1247,6 +1247,8 @@ G.frame=function(now){
 let dt=Math.min(.04,Math.max(0,(now-G.last)/1000||0));
 G.last=now;
 
+requestAnimationFrame(G.frame);
+try{
 if(!document.hidden){
 if(!["pause","choice","evolution"].includes(N.mode)){
 N.time+=dt;
@@ -1262,8 +1264,18 @@ if(N.graphics&&N.graphics.draw){
 N.graphics.draw(dt);
 }
 }
-
-requestAnimationFrame(G.frame);
+}catch(err){
+console.error(err);
+for(let k=0;k<30;k++)N.ctx.restore();
+if(!G.errorShown){
+G.errorShown=true;
+const box=document.createElement("div");
+box.textContent="Ошибка: "+err.message+" "+String(err.stack||"").split("\n").slice(0,2).join(" ");
+box.style.cssText="position:fixed;left:8px;right:8px;top:40%;z-index:99;background:#300c;color:#fff;font:12px monospace;padding:8px;pointer-events:none";
+document.body.appendChild(box);
+setTimeout(()=>{box.remove();G.errorShown=false},6000);
+}
+}
 };
 
 G.init=function(){
