@@ -842,7 +842,7 @@ W.attack(k,dt);
 }else W.attack(p.activeKind,dt);
 if(!N.manualFire||N.firing){
 const t=W.nearest(p,450);
-if(t)p.face=Math.atan2(t.y-p.y,t.x-p.x);
+if(t&&N.S.ship!==31)p.face=Math.atan2(t.y-p.y,t.x-p.x);
 }
 W.satellites(dt);
 W.updateShots(dt);

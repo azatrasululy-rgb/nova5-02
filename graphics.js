@@ -287,7 +287,7 @@ function ship(i,x,y,a,scale=1,power=false){
     poly([6,4,12,-15,16,3,12,9],
      "#a5e8ff",white,.7);
    }
-   if(d.kind==="summon"){
+   if(d.kind==="summon"&&i!==16){
     circle(14,0,4,dark);
     circle(14,0,4,col,1);
     circle(14,0,2,col);
@@ -425,7 +425,7 @@ V.preview=function(canvas,i){
   bolt(x-45,y,x-140,y-40,col,3,i);
   bolt(x+45,y,x+140,y+30,col,3,i+4);
  }
- if(d.kind==="summon"){
+ if(d.kind==="summon"&&i!==16){
   for(let j=0;j<4;j++){
    let q=.5+j*T/4;
    drone(x+cos(q)*105,y+sin(q)*65,
@@ -461,7 +461,7 @@ function menu(){
   for(let j=0;j<n;j++)
    sword(x,y,t*1.6+j*T/n,80,col,i===12);
  }
- if(d.kind==="summon"){
+ if(d.kind==="summon"&&i!==16){
   for(let j=0;j<3;j++){
    let a=t+j*T/3;
    drone(x+cos(a)*71,y+sin(a)*71,a,col,1.4);
@@ -953,7 +953,7 @@ function player(r){
 
 function hud(r){
  let W=N.W,H=N.H,p=r.p;
- let top=Math.max(32,H*.065);
+ let top=Math.max(10,H*.014);
  let x=3,y=top;
  let w=276;
  let sec=N.getSector(r.wave);
@@ -1048,7 +1048,7 @@ function hud(r){
    "#69ffbf";
   let alpha=clamp(r.timer*2.3,0,1);
   fade(alpha,()=>{
-   let X=W-14,Y=108;
+   let X=W-14,Y=152;
    txt(title,X,Y,14,color,"right",900,W*.5);
    if(intro){
     txt(isBoss?"ОБНАРУЖЕН ТИТАН":sec.name,X,Y+17,10,white,"right");
@@ -1071,8 +1071,10 @@ enemy=function(e,p){
  if(e.melee){
   const a=Math.atan2(p.y-e.y,p.x-e.x)+(e.swing>.8?(e.swing-.95)*7:.7);
   c.save();c.translate(e.x,e.y);c.rotate(a);c.translate(e.r,0);
-   c.beginPath();c.moveTo(8,-3.5);c.lineTo(27,-2.5);c.lineTo(34,0);c.lineTo(27,2.5);c.lineTo(8,3.5);c.closePath();c.fillStyle="#e6edf7";c.fill();c.strokeStyle="#4a5870";c.lineWidth=1;c.stroke();
-   line(10,0,26,0,"#8fa0b8",1);line(7,-8,7,8,"#d9a93f",3.5);line(-1,0,7,0,"#7a4a28",4);circle(-2,0,2.8,"#d9a93f");
+   for(const [w,col] of[[11,"#a24bff44"],[7,"#c77dff99"],[3.5,"#5ff4ff"],[1.3,"#ffffff"]])line(10,0,36,0,col,w);
+   line(36,0,41,0,"#5ff4ff",1.5);
+   line(8,-7,13,-4,"#8b93a8",3);line(8,7,13,4,"#8b93a8",3);line(8,-7,8,7,"#8b93a8",4);
+   line(-2,0,8,0,"#2b3044",5);circle(8,0,2.5,"#5ff4ff");circle(-3,0,2.5,"#c77dff");
    c.restore();
  }
 };
@@ -1080,16 +1082,9 @@ enemy=function(e,p){
 const playerBase=player;
 player=function(r){
  const p=r.p,col=N.ships[N.S.ship].color;
- if(p.ultFx>0){
-  const k=1-p.ultFx/1.4;
-  fade(Math.min(1,p.ultFx),()=>{
-   glow(p.x,p.y,90+k*200,col,.5);
-   for(let j=0;j<3;j++)circle(p.x,p.y,20+((k+j/3)%1)*260,j===1?white:col,3);
-   for(let j=0;j<16;j++){
-    const a=j*T/16+t;
-    line(p.x+cos(a)*40,p.y+sin(a)*40,p.x+cos(a)*(90+k*220),p.y+sin(a)*(90+k*220),j%2?col:white,2);
-   }
-  });
+ if(p.ultFx>.9){
+  const k=(1.4-p.ultFx)/.5;
+  fade(.35*(1-k),()=>circle(p.x,p.y,24+k*70,col,3));
  }
  if(p.ultTime>0){
   for(let j=0;j<6;j++){

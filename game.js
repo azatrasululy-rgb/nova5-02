@@ -492,7 +492,7 @@ y=origin.y+A(-22,22);
 let elite=forceElite||Math.random()<d.elite+(r.event===7?.23:0);
 let variant=elite?Math.floor(A(0,N.elites.length)):-1;
 let v=elite?N.elites[variant]:null;
-let hp=t.hp*d.hp*(v?v.hp:1)*(1+Math.min(1,r.wave*.03));
+let hp=t.hp*d.hp*(v?v.hp:1)*(1+Math.min(1,r.wave*.03))*(r.wave>=3?1.5:1);
 const sh=r.wave>5&&Math.random()<Math.min(.45,.18+(r.wave-5)*.015);
 const melee=r.wave>=3&&!["shooter","barrage","heal","spawn"].includes(t.behavior)&&Math.random()<.35;
 r.enemies.push({
