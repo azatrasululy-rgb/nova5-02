@@ -953,7 +953,7 @@ function player(r){
 
 function hud(r){
  let W=N.W,H=N.H,p=r.p;
- let top=Math.max(10,H*.014);
+ let top=Math.max(32,H*.065);
  let x=3,y=top;
  let w=276;
  let sec=N.getSector(r.wave);
@@ -1048,13 +1048,13 @@ function hud(r){
    "#69ffbf";
   let alpha=clamp(r.timer*2.3,0,1);
   fade(alpha,()=>{
-   let X=W-14,Y=152;
-   txt(title,X,Y,14,color,"right",900,W*.5);
+   let X=12,Y=Math.max(32,H*.065)+112;
+   txt(title,X,Y,14,color,"left",900,W*.5);
    if(intro){
-    txt(isBoss?"ОБНАРУЖЕН ТИТАН":sec.name,X,Y+17,10,white,"right");
-    if(ev&&r.event)txt(ev.name,X,Y+32,10,ev.color,"right");
+    txt(isBoss?"ОБНАРУЖЕН ТИТАН":sec.name,X,Y+17,10,white,"left");
+    if(ev&&r.event)txt(ev.name,X,Y+32,10,ev.color,"left");
    }else{
-    txt("◆ "+N.fmt(r.gold)+"  •  "+r.kills,X,Y+17,10,"#d7eeff","right");
+    txt("◆ "+N.fmt(r.gold)+"  •  "+r.kills,X,Y+17,10,"#d7eeff","left");
    }
   });
  }
@@ -1124,6 +1124,8 @@ V.draw=function(dt){
   c.translate((Math.random()-.5)*shake,
    (Math.random()-.5)*shake);
  }
+
+ if(N.under)N.under(c,r);
 
  for(let z of r.zones){
   fade(.2,()=>circle(z.x,z.y,z.r,z.color||"#ff762c"));
